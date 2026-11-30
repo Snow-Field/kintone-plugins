@@ -100,8 +100,9 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 画面に収まらないときは表を横にスクロールする
-        <TableContainer sx={{ overflowX: 'auto' }}>
+        // 狭い画面では文字の列を縮め（TargetRow の textColumnMaxWidth）、それでも収まらないときは表を横にスクロールする
+        // 文字の列の上限を表の幅から決めるため、コンテナにする
+        <TableContainer sx={{ overflowX: 'auto', containerType: 'inline-size' }}>
           <Table size='small'>
             <TableHead>
               <TableRow>

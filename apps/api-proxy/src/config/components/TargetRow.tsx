@@ -27,10 +27,10 @@ const Empty: FC = () => (
 );
 
 /**
- * 1行で出し、maxWidth（px）を超える分は省略する（カーソルを乗せると全体を出す）
+ * 1行で出し、maxWidth を超える分は省略する（カーソルを乗せると全体を出す）
  * 列の幅は値の長さに合わせ、余った幅は TargetsSettings の空の列に寄せる。列のあいだの間隔をそろえるため
  */
-const Clamp: FC<{ text: string; maxWidth: number }> = ({ text, maxWidth }) =>
+const Clamp: FC<{ text: string; maxWidth: string }> = ({ text, maxWidth }) =>
   text ? (
     <Tooltip title={text} placement='top-start'>
       <Box
@@ -50,9 +50,19 @@ const Clamp: FC<{ text: string; maxWidth: number }> = ({ text, maxWidth }) =>
     <Empty />
   );
 
-/** 文字の列の幅の上限（px）。長い値で表が画面の幅を超えにくくするため */
-const URL_MAX_WIDTH = 480;
-const HEADERS_MAX_WIDTH = 320;
+/** 文字の列以外（番号・有効・メソッド・操作とセルの余白）の幅の概算（px）。メソッドが4つで「要修正」がある行に、少し余裕を足した値 */
+const OTHER_COLUMNS_WIDTH = 640;
+
+/**
+ * 文字の列の幅の上限。広い画面では max（px）で止め、狭い画面では表の幅から文字の列以外を引いた残りを
+ * ratio で分けた幅まで縮める（操作のボタンを横スクロールの先に隠さないため）
+ * 100cqi は表の幅（TargetsSettings の TableContainer をコンテナにしている）
+ */
+const textColumnMaxWidth = (max: number, ratio: number) =>
+  `min(${max}px, max(0px, (100cqi - ${OTHER_COLUMNS_WIDTH}px) * ${ratio}))`;
+
+const URL_COLUMN_MAX_WIDTH = textColumnMaxWidth(480, 0.6);
+const HEADERS_COLUMN_MAX_WIDTH = textColumnMaxWidth(320, 0.4);
 
 /**
  * セルの中を同じ高さの2段に分ける（1段目: URL・メソッド・ヘッダー、2段目: 説明）
@@ -133,10 +143,10 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
       {/* 無効な行は薄く出す（操作のボタンとスイッチは除く） */}
       <TableCell sx={{ opacity: dim }}>
         <TwoLines
-          top={<Clamp text={target.url} maxWidth={URL_MAX_WIDTH} />}
+          top={<Clamp text={target.url} maxWidth={URL_COLUMN_MAX_WIDTH} />}
           bottom={
             <Box sx={{ color: 'text.secondary' }}>
-              <Clamp text={target.memo} maxWidth={URL_MAX_WIDTH} />
+              <Clamp text={target.memo} maxWidth={URL_COLUMN_MAX_WIDTH} />
             </Box>
           }
         />
@@ -155,7 +165,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
         />
       </TableCell>
       <TableCell sx={{ opacity: dim }}>
-        <TwoLines top={<Clamp text={headerKeys} maxWidth={HEADERS_MAX_WIDTH} />} />
+        <TwoLines top={<Clamp text={headerKeys} maxWidth={HEADERS_COLUMN_MAX_WIDTH} />} />
       </TableCell>
       {/* 余った幅を受ける空の列（TargetsSettings の見出しと組） */}
       <TableCell sx={{ p: 0 }} />
