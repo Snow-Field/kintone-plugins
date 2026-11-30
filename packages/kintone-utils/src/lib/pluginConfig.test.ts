@@ -175,7 +175,7 @@ describe('definePluginConfig の secrets', () => {
   const getProxyConfig = vi.fn();
   const setProxyConfig = vi.fn();
 
-  const setupSecrets = (saved: Record<string, string>) => {
+  const setupSecrets = (saved: Record<string, string>, options: { exportable?: boolean } = {}) => {
     getConfig.mockReturnValue(saved);
     setProxyConfig.mockImplementation((_u, _m, _h, _d, callback: () => void) => callback());
     // 新しい組を書く前に予約キーを記録する setConfig も、完了を待つ
@@ -195,6 +195,7 @@ describe('definePluginConfig の secrets', () => {
         strip: (c) => ({ ...c, token: '', hasToken: c.token !== '' }),
         fill: (c, read) =>
           c.hasToken ? { ...c, token: read({ url: URL, method: 'GET' })?.headers.token ?? '' } : c,
+        exportable: options.exportable,
       },
     });
   };
@@ -379,6 +380,20 @@ describe('definePluginConfig の secrets', () => {
       token: '',
       hasToken: true,
     });
+  });
+
+  it('exportable でなければ、includeSecrets を指定しても秘密を除く', () => {
+    const pluginConfig = setupSecrets({});
+    const config = { version: 1, token: '秘密', hasToken: false } as const;
+    expect(pluginConfig.toExport(config, { includeSecrets: true }).token).toBe('');
+  });
+
+  it('exportable なら、includeSecrets のときだけ秘密を含める', () => {
+    const pluginConfig = setupSecrets({}, { exportable: true });
+    const config = { version: 1, token: '秘密', hasToken: false } as const;
+    expect(pluginConfig.toExport(config, { includeSecrets: true })).toBe(config);
+    expect(pluginConfig.toExport(config, { includeSecrets: false }).token).toBe('');
+    expect(pluginConfig.toExport(config).token).toBe('');
   });
 });
 

@@ -1,6 +1,6 @@
 # API プロキシ設定プラグイン 設計書
 
-> **最終更新**: 2026-11-23
+> **最終更新**: 2026-11-30
 > **要件**: [docs/proxy-config.md](../../../docs/proxy-config.md) の「api-proxy」（目的・守れるもの・使える範囲・画面の要件）。判断の理由は [docs/decisions/proxy-config.md](../../../docs/decisions/proxy-config.md)
 > **タスク管理**: [tasks.md](./tasks.md)
 
@@ -24,7 +24,7 @@ PluginConfigSchemaV2
 ```
 
 - 静的なスキーマ（`staticSchema.ts`）は形だけを定める。保存した設定は値を空にしてあるので、値が必須という検証は動的なスキーマ（`dynamicSchema.ts`）に書く
-- 秘密の扱いは kintone-utils の `secrets`（`persistence.ts` の `targetSecrets`）。選んだメソッドごとに1件のプロキシ設定にし、どのメソッドにも同じ値を保存する。読み込みでは最初のメソッドの組を読み、キーで値を戻す
+- 秘密の扱いは kintone-utils の `secrets`（`persistence.ts` の `targetSecrets`）。選んだメソッドごとに1件のプロキシ設定にし、どのメソッドにも同じ値を保存する。読み込みでは最初のメソッドの組を読み、キーで値を戻す（空の値だけ。値を含めてエクスポートしたファイルをインポートしたときは、ファイルの値を優先する）。エクスポートでは値を含めるかを選ばせる（`exportable: true`）
 
 ## 構成
 

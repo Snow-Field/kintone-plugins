@@ -58,10 +58,35 @@ const PluginContentForm = <T extends FieldValues>({
   );
   const defaultConfig = useMemo(() => definition.createDefault(), [definition]);
 
+  // 秘密（API トークンなど）は既定ではファイルに書き出さない。
+  // secrets.exportable のプラグインだけ、利用者が選べば含める（exportable かどうかは toExport でも判断する）。
+  // 読み込みに失敗したときは、値が空のまま「含めた」ファイルになるので、画面で選ばせない
+  const canExportSecrets = definition.secrets?.exportable === true && !showLoadError;
+  const withSecrets = useCallback(
+    (config: T) => definition.toExport(config, { includeSecrets: true }),
+    [definition]
+  );
+  const exportWithoutSecrets = useExportConfig<T>({
+    pluginName: definition.name,
+    transform: definition.toExport,
+  });
+  const exportWithSecrets = useExportConfig<T>({
+    pluginName: definition.name,
+    transform: withSecrets,
+    message:
+      '秘密の値を含めてエクスポートしました。ファイルは共有せず、使い終わったら削除してください',
+    variant: 'warning',
+    fileNameSuffix: '_with-secrets',
+  });
+  const exportConfig = useCallback(
+    ({ includeSecrets }: { includeSecrets: boolean }) =>
+      canExportSecrets && includeSecrets ? exportWithSecrets() : exportWithoutSecrets(),
+    [canExportSecrets, exportWithSecrets, exportWithoutSecrets]
+  );
+
   const menuActions = {
     reset: useResetConfig<T>({ defaultConfig, onSync: syncConfig }),
-    // 秘密（API トークンなど）はファイルに書き出さない
-    export: useExportConfig<T>({ pluginName: definition.name, transform: definition.toExport }),
+    export: exportConfig,
     // 旧版でエクスポートしたファイルも読めるよう、移行を通してから検証する。
     // アプリのフィールドに依存する検証（存在しないフィールドなど）は、反映した直後に流して表示する
     import: useImportConfig<T>({
@@ -112,6 +137,7 @@ const PluginContentForm = <T extends FieldValues>({
         onCancel={navigateBack}
         isSaveLoading={loading}
         isSaveDisabled={isSaveDisabled}
+        canExportSecrets={canExportSecrets}
         menuActions={menuActions}
       />
       {showLoadError && (

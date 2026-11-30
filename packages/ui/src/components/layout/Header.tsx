@@ -15,8 +15,10 @@ type Props = {
   onCancel: () => void;
   isSaveLoading?: boolean;
   isSaveDisabled?: boolean;
+  /** エクスポートで、秘密の値を含めるかを選ばせるか */
+  canExportSecrets?: boolean;
   menuActions: {
-    export: () => void;
+    export: (options: { includeSecrets: boolean }) => void;
     import: (data: unknown) => void;
     reset: () => void;
   };
@@ -29,6 +31,7 @@ export const Header: FC<Props> = ({
   onCancel,
   isSaveLoading,
   isSaveDisabled,
+  canExportSecrets,
   menuActions,
 }) => {
   /** メニューアクションの展開 */
@@ -88,7 +91,7 @@ export const Header: FC<Props> = ({
         <SaveButton loading={isSaveLoading} disabled={isSaveDisabled} />
         <CancelButton onClick={onCancel} loading={isSaveLoading} />
         <MenuButton disabled={isSaveLoading}>
-          <ExportMenuItem onExport={onExport} />
+          <ExportMenuItem onExport={onExport} canIncludeSecrets={canExportSecrets} />
           <ImportMenuItem onImport={onImport} />
           <Divider />
           <ResetMenuItem onReset={onReset} />
