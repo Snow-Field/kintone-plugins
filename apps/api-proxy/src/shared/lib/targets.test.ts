@@ -164,6 +164,37 @@ describe('stripTargets・fillTargets', () => {
     expect(filled?.data[0]?.value).toBe('');
   });
 
+  it('値の入っているキーは、保存済みの値で上書きしない（値を含めたファイルのインポート）', () => {
+    const [filled] = fillTargets(
+      [
+        target({
+          headers: [
+            { id: 'h', key: 'X-Cybozu-API-Token', value: 'from-file' },
+            { id: 'h2', key: 'Authorization', value: '' },
+          ],
+          data: [
+            { id: 'd', key: 'limit', value: '5', type: 'number' },
+            { id: 'd2', key: 'app', value: '', type: 'number' },
+          ],
+        }),
+      ],
+      () => ({
+        headers: { 'X-Cybozu-API-Token': 'saved', Authorization: 'Bearer saved' },
+        data: { limit: 10, app: 1 },
+      })
+    );
+    expect(filled?.headers.map((h) => h.value)).toEqual(['from-file', 'Bearer saved']);
+    expect(filled?.data.map((d) => d.value)).toEqual(['5', '1']);
+  });
+
+  it('空文字のデータは、ファイルに値を含めていても保存済みの値で埋める（値が無いのと区別できないため）', () => {
+    const [filled] = fillTargets(
+      [target({ data: [{ id: 'd', key: 'channel', value: '', type: 'string' }] })],
+      () => ({ headers: {}, data: { channel: 'C01' } })
+    );
+    expect(filled?.data[0]?.value).toBe('C01');
+  });
+
   it('保存済みの値が無いキーと接続先は、そのまま残す', () => {
     const [filled] = fillTargets([target()], () => ({ headers: {}, data: {} }));
     expect(filled?.headers[0]?.value).toBe('token');

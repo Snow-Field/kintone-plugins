@@ -93,7 +93,8 @@ export const stripTargets = (targets: Target[]): Target[] =>
 
 /**
  * 保存済みのプロキシ設定から、ヘッダーとデータを戻す
- * どのメソッドにも同じ値を保存するので、最初のメソッドの組を読む。キーが見つからない値はそのまま残す
+ * どのメソッドにも同じ値を保存するので、最初のメソッドの組を読む。キーが見つからない値はそのまま残す。
+ * 埋めるのは空の値だけ（値を含めてエクスポートしたファイルをインポートしたときは、ファイルの値を優先する）
  */
 export const fillTargets = (targets: Target[], read: ProxySettingsReader): Target[] =>
   targets.map((target) => {
@@ -106,11 +107,13 @@ export const fillTargets = (targets: Target[], read: ProxySettingsReader): Targe
     return {
       ...target,
       headers: target.headers.map((h) => {
+        if (h.value !== '') return h;
         // getProxyConfig がヘッダー名の大文字小文字を保つかは確かめていないので、区別せずに探す
         const value = findHeader(saved.headers, h.key.trim());
         return value === undefined ? h : { ...h, value: String(value) };
       }),
       data: target.data.map((d) => {
+        if (d.value !== '') return d;
         const key = d.key.trim();
         if (!Object.hasOwn(saved.data, key)) return d;
         return { ...d, value: String(saved.data[key]) };
