@@ -61,7 +61,7 @@ const HEADER_TIPS = [
 const TABLE_GRID = {
   display: 'grid',
   gridTemplateColumns:
-    'auto auto minmax(auto, max-content) max-content minmax(auto, max-content) 1fr',
+    'max-content max-content minmax(auto, max-content) max-content minmax(auto, max-content) 1fr',
   '& thead, & tbody, & tr': {
     display: 'grid',
     gridColumn: '1 / -1',
@@ -123,7 +123,7 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 狭い画面では文字の列を縮め、それでも収まらないときは表を横にスクロールする（TABLE_GRID）
+        // 列の幅と横スクロールは TABLE_GRID を参照
         <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size='small' role='table' sx={TABLE_GRID}>
             <TableHead role='rowgroup'>
