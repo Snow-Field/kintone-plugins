@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import {
   Alert,
+  Box,
   Button,
   Table,
   TableBody,
@@ -48,10 +49,22 @@ const HEADER_TIPS = [
   'キーは利用者からも見えます',
 ];
 
-/** 表の見出し（ⓘ 付き） */
-const HeadCell: FC<{ title: string; tips?: string[] }> = ({ title, tips }) => (
-  <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-    {tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
+/**
+ * 表の見出し（ⓘ 付き）
+ * width を省いた列は 1px にして中身の幅まで縮め、割合を指定した文字の列（URL・ヘッダー・説明）が残りの幅を
+ * おおよそその比で分ける。文字の列は、TargetRow の TEXT_CELL と組で働く
+ * minWidth は、列がそれより狭くならないようにする（文字の列のセルは中身の幅を列に伝えないため）
+ */
+const HeadCell: FC<{ title?: string; tips?: string[]; width?: string; minWidth?: number }> = ({
+  title,
+  tips,
+  width = '1px',
+  minWidth,
+}) => (
+  <TableCell sx={{ width, fontWeight: 600, whiteSpace: 'nowrap' }}>
+    <Box sx={{ minWidth }}>
+      {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
+    </Box>
   </TableCell>
 );
 
@@ -100,18 +113,19 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 画面が狭いときは、表を横にスクロールする
+        // 画面が狭いときは文字の列を縮め、それでも収まらないときは表を横にスクロールする
         <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size='small'>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ width: 64 }} />
+                <HeadCell />
                 <HeadCell title='有効' />
-                <HeadCell title='URL' />
+                <HeadCell title='URL' width='45%' />
                 <HeadCell title='メソッド' />
-                <HeadCell title='ヘッダー' tips={HEADER_TIPS} />
-                <HeadCell title='説明' />
-                <TableCell sx={{ width: 136 }} />
+                <HeadCell title='ヘッダー' tips={HEADER_TIPS} width='20%' />
+                {/* 「要修正」の印が、右の操作のボタンに重ならない幅を残す */}
+                <HeadCell title='説明' width='35%' minWidth={120} />
+                <HeadCell />
               </TableRow>
             </TableHead>
             <DndContext

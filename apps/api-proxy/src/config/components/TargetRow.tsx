@@ -27,17 +27,16 @@ const Empty: FC = () => (
 );
 
 /**
- * 最大幅を決めて1行で出し、はみ出す分は省略する（カーソルを乗せると全体を出す）
- * 値の長さでほかの列の幅が変わらないようにするため
+ * 1行で出し、列の幅に収まらない分は省略する（カーソルを乗せると全体を出す）
+ * 列の幅は見出しの割合で決まり、値の長さでは変わらない（セルに TEXT_CELL を付ける。割合は TargetsSettings の見出し）
  */
-const Clamp: FC<{ text: string; maxWidth: number }> = ({ text, maxWidth }) =>
+const Clamp: FC<{ text: string }> = ({ text }) =>
   text ? (
     <Tooltip title={text} placement='top-start'>
       <Box
         component='span'
         sx={{
           display: 'block',
-          maxWidth,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -49,6 +48,9 @@ const Clamp: FC<{ text: string; maxWidth: number }> = ({ text, maxWidth }) =>
   ) : (
     <Empty />
   );
+
+/** 文字の列のセル。中身の幅で列を広げず、見出しで決めた割合の幅に収める */
+const TEXT_CELL = { maxWidth: 0 } as const;
 
 /** 接続先1件の一覧の行（読み取り専用。編集はダイアログで行う） */
 export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter, onRemove }) => {
@@ -103,8 +105,8 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
         />
       </TableCell>
       {/* 無効な行は薄く出す（操作のボタンとスイッチは除く） */}
-      <TableCell sx={{ opacity: dim }}>
-        <Clamp text={target.url} maxWidth={360} />
+      <TableCell sx={{ ...TEXT_CELL, opacity: dim }}>
+        <Clamp text={target.url} />
       </TableCell>
       <TableCell sx={{ whiteSpace: 'nowrap', opacity: dim }}>
         <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -115,18 +117,24 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
           )}
         </Box>
       </TableCell>
-      <TableCell sx={{ opacity: dim }}>
-        <Clamp text={headerKeys} maxWidth={200} />
+      <TableCell sx={{ ...TEXT_CELL, opacity: dim }}>
+        <Clamp text={headerKeys} />
       </TableCell>
-      <TableCell>
+      <TableCell sx={TEXT_CELL}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {/* 誤りの印は無効な行でも見落とさないよう、薄くしない */}
-          <Box sx={{ opacity: dim }}>
-            <Clamp text={target.memo} maxWidth={240} />
+          <Box sx={{ minWidth: 0, opacity: dim }}>
+            <Clamp text={target.memo} />
           </Box>
           {hasError && (
             <Tooltip title='「編集」を開くと、誤りの理由が出ます'>
-              <Chip label='要修正' color='error' size='small' variant='outlined' />
+              <Chip
+                label='要修正'
+                color='error'
+                size='small'
+                variant='outlined'
+                sx={{ flexShrink: 0 }}
+              />
             </Tooltip>
           )}
         </Box>
