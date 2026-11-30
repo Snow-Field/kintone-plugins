@@ -24,6 +24,8 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  type SxProps,
+  type Theme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { FormSection } from '@kintone-plugin/ui';
@@ -31,7 +33,7 @@ import { type PluginConfig, PROXY_METHODS, type Target } from '@/shared/config';
 import { overlappingTargets } from '@/shared/lib/targets';
 import { TitleWithTip } from './InfoTip';
 import { TargetDialog } from './TargetDialog';
-import { TargetRow } from './TargetRow';
+import { DATA_CELL_PX, TargetRow } from './TargetRow';
 
 const createTarget = (): Target => ({
   id: nanoid(),
@@ -49,16 +51,29 @@ const HEADER_TIPS = [
 ];
 
 /**
- * 表の見出し（ⓘ 付き）
- * width を省いた列は 1px にして中身の幅まで縮め、割合を指定した文字の列（URL・説明、ヘッダー）が残りの幅を
- * おおよそその比で分ける。文字の列は、TargetRow の TEXT_CELL と組で働く
+ * 表の列の幅。CSS Grid（行は subgrid）で、値の列（URL / 説明・メソッド・ヘッダー）のあいだの間隔をセルの余白だけにそろえる
+ * - URL / 説明・ヘッダー: minmax(auto, max-content)。幅が足りれば中身の幅、足りなければ短い方を先に収め、残りを長い方に回す。
+ *   見出しの幅より狭くはしない（それでも収まらないときは TableContainer で横にスクロールする）
+ * - 操作: 1fr。余った幅をここに集め、ボタンは右端に寄せる
+ * - ほかの列: 中身の幅
+ * table の表示を grid に変えると表としての役割が伝わらないブラウザがあるため、各要素に role を付ける
  */
-const HeadCell: FC<{ title?: string; tips?: string[]; width?: string }> = ({
-  title,
-  tips,
-  width = '1px',
-}) => (
-  <TableCell sx={{ width, fontWeight: 600, whiteSpace: 'nowrap' }}>
+const TABLE_GRID = {
+  display: 'grid',
+  gridTemplateColumns:
+    'max-content max-content minmax(auto, max-content) max-content minmax(auto, max-content) 1fr',
+  '& thead, & tbody, & tr': {
+    display: 'grid',
+    gridColumn: '1 / -1',
+    gridTemplateColumns: 'subgrid',
+  },
+  // 行の高さいっぱいに伸ばして区切り線をそろえ、中身は縦の中央に置く
+  '& th, & td': { display: 'flex', alignItems: 'center' },
+} satisfies SxProps<Theme>;
+
+/** 表の見出し（ⓘ 付き）。px は値の列の見出しで、行のセルと位置をそろえる */
+const HeadCell: FC<{ title?: string; tips?: string[]; px?: number }> = ({ title, tips, px }) => (
+  <TableCell role='columnheader' sx={{ px, fontWeight: 600, whiteSpace: 'nowrap' }}>
     {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
   </TableCell>
 );
@@ -108,16 +123,16 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 画面が狭いときは文字の列を縮め、それでも収まらないときは表を横にスクロールする
+        // 列の幅と横スクロールは TABLE_GRID を参照
         <TableContainer sx={{ overflowX: 'auto' }}>
-          <Table size='small'>
-            <TableHead>
-              <TableRow>
+          <Table size='small' role='table' sx={TABLE_GRID}>
+            <TableHead role='rowgroup'>
+              <TableRow role='row'>
                 <HeadCell />
                 <HeadCell title='有効' />
-                <HeadCell title='URL / 説明' width='65%' />
-                <HeadCell title='メソッド' />
-                <HeadCell title='ヘッダー' tips={HEADER_TIPS} width='35%' />
+                <HeadCell title='URL / 説明' px={DATA_CELL_PX} />
+                <HeadCell title='メソッド' px={DATA_CELL_PX} />
+                <HeadCell title='ヘッダー' tips={HEADER_TIPS} px={DATA_CELL_PX} />
                 <HeadCell />
               </TableRow>
             </TableHead>
@@ -130,7 +145,7 @@ export const TargetsSettings: FC = () => {
                 items={fields.map((f) => f.fieldKey)}
                 strategy={verticalListSortingStrategy}
               >
-                <TableBody>
+                <TableBody role='rowgroup'>
                   {fields.map((field, i) => (
                     <TargetRow
                       key={field.fieldKey}
