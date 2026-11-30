@@ -74,7 +74,7 @@ const PluginContentForm = <T extends FieldValues>({
     pluginName: definition.name,
     transform: withSecrets,
     message:
-      '秘密の値を含めてエクスポートしました。ファイルは共有せず、使い終わったら削除してください',
+      'シークレット値を含めてエクスポートしました。ファイルは共有せず、使い終わったら削除してください',
     variant: 'warning',
     fileNameSuffix: '_with-secrets',
   });

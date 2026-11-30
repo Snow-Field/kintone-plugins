@@ -27,15 +27,23 @@ export const ExportSecretsDialog: FC<Props> = ({ open, onConfirm, onClose }) => 
       <DialogTitle id='export-secrets-title'>設定のエクスポート</DialogTitle>
       <DialogContent>
         <DialogContentText id='export-secrets-description'>
-          秘密の値（API
-          トークンなど）も含めてエクスポートしますか？含めない場合は、キーだけを書き出します。
+          シークレット値も含めてエクスポートしますか？
+          <br />
+          含めない場合は、ヘッダーとデータはキーだけを書き出します。
         </DialogContentText>
         <Alert id='export-secrets-warning' severity='warning' sx={{ mt: 2 }}>
-          値を含めたファイルは、開ける人なら誰でも値を読めます。共有せず、使い終わったら削除してください。漏れたおそれがあるときは、トークンなどを無効にして作り直してください。
+          値を含めたファイルは、共有せずに使い終わったら削除してください。
+          <br />
+          漏洩の恐れがあるときは、トークン等を無効にして作り直してください。
         </Alert>
       </DialogContent>
       <DialogActions>
-        <Button variant='outlined' color='warning' onClick={() => onConfirm(true)}>
+        <Button
+          variant='contained'
+          color='warning'
+          onClick={() => onConfirm(true)}
+          sx={{ color: 'common.white' }}
+        >
           値を含める
         </Button>
         <Button variant='contained' color='primary' onClick={() => onConfirm(false)} autoFocus>
