@@ -111,6 +111,10 @@ renderPluginConfig({ definition: pluginConfig, tabs });
 
 定義を plugin-shell ではなく kintone-utils に置くのは、実行画面から plugin-shell（React・MUI）を読み込まないため。
 
+### 設定画面の幅
+
+kintone の設定画面の右側の領域は横並びの flex の子で、中身の最小幅より縮まない。そのため plugin-shell の `form` に `contain: inline-size` を付け、中身の幅を外に伝えないようにしている（外すと、幅の広い表などで画面ごと kintone の枠からはみ出す）。幅の広い部品（表・コードなど）は、部品ごとに `overflowX: 'auto'` を付けて横にスクロールさせる。
+
 動的な検証（`dynamicSchema.ts` の `createConfigSchema`）の戻り値の型は `ZodType<PluginConfig, PluginConfig>` と書き、検証の前と後の型を同じにする。フォームの値をそのままスキーマに渡すため、スキーマで値を変換する書き方（`.default()`・`.transform()`・`z.coerce` など）は使わない。既定値は `createDefault` で、旧版からの変換は `migrate` で行う。
 
 ### 設定ファイルのインポート
