@@ -31,7 +31,7 @@ import { type PluginConfig, PROXY_METHODS, type Target } from '@/shared/config';
 import { overlappingTargets } from '@/shared/lib/targets';
 import { TitleWithTip } from './InfoTip';
 import { TargetDialog } from './TargetDialog';
-import { TargetRow } from './TargetRow';
+import { DATA_CELL_PX, TargetRow } from './TargetRow';
 
 const createTarget = (): Target => ({
   id: nanoid(),
@@ -48,9 +48,9 @@ const HEADER_TIPS = [
   'キーは利用者からも見えます',
 ];
 
-/** 表の見出し（ⓘ 付き）。列の幅は中身に合わせる */
-const HeadCell: FC<{ title?: string; tips?: string[] }> = ({ title, tips }) => (
-  <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+/** 表の見出し（ⓘ 付き）。列の幅は中身に合わせる。px は値の列の見出しで、行のセルと位置をそろえる */
+const HeadCell: FC<{ title?: string; tips?: string[]; px?: number }> = ({ title, tips, px }) => (
+  <TableCell sx={{ px, fontWeight: 600, whiteSpace: 'nowrap' }}>
     {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
   </TableCell>
 );
@@ -108,9 +108,9 @@ export const TargetsSettings: FC = () => {
               <TableRow>
                 <HeadCell />
                 <HeadCell title='有効' />
-                <HeadCell title='URL / 説明' />
-                <HeadCell title='メソッド' />
-                <HeadCell title='ヘッダー' tips={HEADER_TIPS} />
+                <HeadCell title='URL / 説明' px={DATA_CELL_PX} />
+                <HeadCell title='メソッド' px={DATA_CELL_PX} />
+                <HeadCell title='ヘッダー' tips={HEADER_TIPS} px={DATA_CELL_PX} />
                 {/* 余った幅をここに集め、ほかの列のあいだの間隔をそろえる（操作のボタンは右端に寄る） */}
                 <TableCell sx={{ width: '100%', p: 0 }} />
                 <HeadCell />

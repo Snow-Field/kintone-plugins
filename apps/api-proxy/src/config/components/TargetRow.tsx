@@ -50,13 +50,19 @@ const Clamp: FC<{ text: string; maxWidth: string }> = ({ text, maxWidth }) =>
     <Empty />
   );
 
-/** 文字の列以外（番号・有効・メソッド・操作とセルの余白）の幅の概算（px）。メソッドが4つで「要修正」がある行に、少し余裕を足した値 */
-const OTHER_COLUMNS_WIDTH = 640;
+/** 値の列（URL / 説明・メソッド・ヘッダー）のセルの左右の余白（theme.spacing の単位）。列のあいだの間隔になる */
+export const DATA_CELL_PX = 3;
+
+/**
+ * 文字の列以外（番号・有効・メソッド・操作とセルの余白）の幅の概算（px）。メソッドが4つで「要修正」がある行に、少し余裕を足した値
+ * 列・ボタン・Chip の文言・DATA_CELL_PX を変えたら、その行で文字の列以外のセルの幅を DevTools で測り直す
+ */
+const OTHER_COLUMNS_WIDTH = 690;
 
 /**
  * 文字の列の幅の上限。広い画面では max（px）で止め、狭い画面では表の幅から文字の列以外を引いた残りを
  * ratio で分けた幅まで縮める（操作のボタンを横スクロールの先に隠さないため）
- * 100cqi は表の幅（TargetsSettings の TableContainer をコンテナにしている）
+ * 100cqi は表を囲む TableContainer の見える幅（TargetsSettings でコンテナにしている）
  */
 const textColumnMaxWidth = (max: number, ratio: number) =>
   `min(${max}px, max(0px, (100cqi - ${OTHER_COLUMNS_WIDTH}px) * ${ratio}))`;
@@ -141,7 +147,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
         />
       </TableCell>
       {/* 無効な行は薄く出す（操作のボタンとスイッチは除く） */}
-      <TableCell sx={{ opacity: dim }}>
+      <TableCell sx={{ px: DATA_CELL_PX, opacity: dim }}>
         <TwoLines
           top={<Clamp text={target.url} maxWidth={URL_COLUMN_MAX_WIDTH} />}
           bottom={
@@ -151,7 +157,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
           }
         />
       </TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap', opacity: dim }}>
+      <TableCell sx={{ px: DATA_CELL_PX, whiteSpace: 'nowrap', opacity: dim }}>
         <TwoLines
           top={
             <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -164,7 +170,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
           }
         />
       </TableCell>
-      <TableCell sx={{ opacity: dim }}>
+      <TableCell sx={{ px: DATA_CELL_PX, opacity: dim }}>
         <TwoLines top={<Clamp text={headerKeys} maxWidth={HEADERS_COLUMN_MAX_WIDTH} />} />
       </TableCell>
       {/* 余った幅を受ける空の列（TargetsSettings の見出しと組） */}
