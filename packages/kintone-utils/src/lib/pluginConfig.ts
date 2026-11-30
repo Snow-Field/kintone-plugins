@@ -172,7 +172,7 @@ export type DefinedPluginConfig<T> = PluginConfigDefinition<T> & {
    * インポート用: 旧版からの移行を通してから検証する。
    * version が数値で入っていないものは拒否する（移行処理が version の無い設定を既定値に戻すため、
    * 無関係なファイルが既定値として受け付けられてしまう）。
-   * secrets があれば、保存済みの秘密のうち合うものを埋める（エクスポートには秘密が入らないため）
+   * secrets があれば、保存済みの秘密のうち合うものを埋める（エクスポートには既定では秘密が入らないため）
    */
   parse: (data: unknown) => PluginConfigParseResult<T>;
   /** 実行画面用: 失敗したら既定値で動く（エラーはコンソールに出す）。秘密は読まない */
@@ -182,8 +182,11 @@ export type DefinedPluginConfig<T> = PluginConfigDefinition<T> & {
    * そのときは Promise を返し、途中の失敗は reject で知らせる
    */
   store: (config: T, callback: () => void) => void | Promise<void>;
-  /** エクスポートする形（secrets があれば秘密を除く） */
-  toExport: (config: T) => T;
+  /**
+   * エクスポートする形（secrets があれば秘密を除く）。
+   * includeSecrets は secrets.exportable のときだけ効く（それ以外は指定しても除く）
+   */
+  toExport: (config: T, options?: { includeSecrets?: boolean }) => T;
 };
 
 /**
@@ -282,6 +285,9 @@ export const definePluginConfig = <T extends { version: number } & Record<string
     },
     restore: () => restorePluginConfig(params()),
     store,
-    toExport: (config) => (secrets ? secrets.strip(config) : config),
+    toExport: (config, options) => {
+      if (!secrets) return config;
+      return secrets.exportable && options?.includeSecrets ? config : secrets.strip(config);
+    },
   };
 };
