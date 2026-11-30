@@ -48,9 +48,29 @@ const HEADER_TIPS = [
   'キーは利用者からも見えます',
 ];
 
-/** 表の見出し（ⓘ 付き）。列の幅は中身に合わせる。px は値の列の見出しで、行のセルと位置をそろえる */
+/**
+ * 表の列の幅。CSS Grid（行は subgrid）で、列のあいだの間隔をセルの余白だけにそろえる
+ * - URL / 説明・ヘッダー: minmax(0, max-content)。幅が足りれば中身の幅、足りなければ短い方を先に収め、残りを長い方に回す
+ * - 空の列: 1fr。余った幅をここに集め、操作のボタンを右端に寄せる
+ * - ほかの列: 中身の幅
+ * table の表示を grid に変えると表としての役割が伝わらないブラウザがあるため、各要素に role を付ける
+ */
+const TABLE_GRID = {
+  display: 'grid',
+  gridTemplateColumns:
+    'auto auto minmax(0, max-content) max-content minmax(0, max-content) 1fr auto',
+  '& thead, & tbody, & tr': {
+    display: 'grid',
+    gridColumn: '1 / -1',
+    gridTemplateColumns: 'subgrid',
+  },
+  // 行の高さいっぱいに伸ばして区切り線をそろえ、中身は縦の中央に置く
+  '& th, & td': { display: 'flex', alignItems: 'center' },
+} as const;
+
+/** 表の見出し（ⓘ 付き）。px は値の列の見出しで、行のセルと位置をそろえる */
 const HeadCell: FC<{ title?: string; tips?: string[]; px?: number }> = ({ title, tips, px }) => (
-  <TableCell sx={{ px, fontWeight: 600, whiteSpace: 'nowrap' }}>
+  <TableCell role='columnheader' sx={{ px, fontWeight: 600, whiteSpace: 'nowrap' }}>
     {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
   </TableCell>
 );
@@ -100,19 +120,18 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 狭い画面では文字の列を縮め（TargetRow の textColumnMaxWidth）、それでも収まらないときは表を横にスクロールする
-        // 文字の列の上限を表の幅から決めるため、コンテナにする
-        <TableContainer sx={{ overflowX: 'auto', containerType: 'inline-size' }}>
-          <Table size='small'>
-            <TableHead>
-              <TableRow>
+        // 狭い画面では文字の列を縮め、それでも収まらないときは表を横にスクロールする
+        <TableContainer sx={{ overflowX: 'auto' }}>
+          <Table size='small' role='table' sx={TABLE_GRID}>
+            <TableHead role='rowgroup'>
+              <TableRow role='row'>
                 <HeadCell />
                 <HeadCell title='有効' />
                 <HeadCell title='URL / 説明' px={DATA_CELL_PX} />
                 <HeadCell title='メソッド' px={DATA_CELL_PX} />
                 <HeadCell title='ヘッダー' tips={HEADER_TIPS} px={DATA_CELL_PX} />
-                {/* 余った幅をここに集め、ほかの列のあいだの間隔をそろえる（操作のボタンは右端に寄る） */}
-                <TableCell sx={{ width: '100%', p: 0 }} />
+                {/* 余った幅を受ける空の列（TABLE_GRID の 1fr） */}
+                <TableCell role='columnheader' sx={{ p: 0 }} />
                 <HeadCell />
               </TableRow>
             </TableHead>
@@ -125,7 +144,7 @@ export const TargetsSettings: FC = () => {
                 items={fields.map((f) => f.fieldKey)}
                 strategy={verticalListSortingStrategy}
               >
-                <TableBody>
+                <TableBody role='rowgroup'>
                   {fields.map((field, i) => (
                     <TargetRow
                       key={field.fieldKey}

@@ -27,17 +27,16 @@ const Empty: FC = () => (
 );
 
 /**
- * 1行で出し、maxWidth を超える分は省略する（カーソルを乗せると全体を出す）
- * 列の幅は値の長さに合わせ、余った幅は TargetsSettings の空の列に寄せる。列のあいだの間隔をそろえるため
+ * 1行で出し、列の幅に収まらない分は省略する（カーソルを乗せると全体を出す）
+ * 列の幅は TargetsSettings の TABLE_GRID で決まる
  */
-const Clamp: FC<{ text: string; maxWidth: string }> = ({ text, maxWidth }) =>
+const Clamp: FC<{ text: string }> = ({ text }) =>
   text ? (
     <Tooltip title={text} placement='top-start'>
       <Box
         component='span'
         sx={{
           display: 'block',
-          maxWidth,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -54,31 +53,18 @@ const Clamp: FC<{ text: string; maxWidth: string }> = ({ text, maxWidth }) =>
 export const DATA_CELL_PX = 3;
 
 /**
- * 文字の列以外（番号・有効・メソッド・操作とセルの余白）の幅の概算（px）。メソッドが4つで「要修正」がある行に、少し余裕を足した値
- * 列・ボタン・Chip の文言・DATA_CELL_PX を変えたら、その行で文字の列以外のセルの幅を DevTools で測り直す
- */
-const OTHER_COLUMNS_WIDTH = 690;
-
-/**
- * 文字の列の幅の上限。広い画面では max（px）で止め、狭い画面では表の幅から文字の列以外を引いた残りを
- * ratio で分けた幅まで縮める（操作のボタンを横スクロールの先に隠さないため）
- * 100cqi は表を囲む TableContainer の見える幅（TargetsSettings でコンテナにしている）
- */
-const textColumnMaxWidth = (max: number, ratio: number) =>
-  `min(${max}px, max(0px, (100cqi - ${OTHER_COLUMNS_WIDTH}px) * ${ratio}))`;
-
-const URL_COLUMN_MAX_WIDTH = textColumnMaxWidth(480, 0.6);
-const HEADERS_COLUMN_MAX_WIDTH = textColumnMaxWidth(320, 0.4);
-
-/**
  * セルの中を同じ高さの2段に分ける（1段目: URL・メソッド・ヘッダー、2段目: 説明）
  * 段の高さを決めておき、説明が空の行や Chip のある列でも、どの行・列も高さと位置がそろうようにする
  * 段の高さは Chip（size small）の 24px。文字を大きくして 24px を超えたときは、重ならないよう段の方を伸ばす
+ * セルの幅いっぱいに広がり、列が縮んだときは中身ごと縮んで Clamp に省略させる
  */
 const TwoLines: FC<{ top: ReactNode; bottom?: ReactNode }> = ({ top, bottom }) => (
   <Box
     sx={{
+      flex: 1,
+      minWidth: 0,
       display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr)',
       gridTemplateRows: 'repeat(2, minmax(24px, auto))',
       alignItems: 'center',
     }}
@@ -105,6 +91,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
   return (
     <TableRow
       ref={setNodeRef}
+      role='row'
       // 並べ替えの動きは dnd-kit が毎フレーム計算するので、sx ではなく style で渡す
       style={{
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
@@ -117,7 +104,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
         '& > td': { py: 1 },
       }}
     >
-      <TableCell sx={{ px: 0.5, whiteSpace: 'nowrap', color: 'text.secondary' }}>
+      <TableCell role='cell' sx={{ px: 0.5, whiteSpace: 'nowrap', color: 'text.secondary' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Tooltip title='ドラッグして並べ替え'>
             <IconButton
@@ -139,7 +126,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
           )}
         </Box>
       </TableCell>
-      <TableCell sx={{ px: 0.5 }}>
+      <TableCell role='cell' sx={{ px: 0.5 }}>
         <FormSwitch<PluginConfig>
           name={`targets.${index}.enabled`}
           size='small'
@@ -147,17 +134,17 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
         />
       </TableCell>
       {/* 無効な行は薄く出す（操作のボタンとスイッチは除く） */}
-      <TableCell sx={{ px: DATA_CELL_PX, opacity: dim }}>
+      <TableCell role='cell' sx={{ px: DATA_CELL_PX, opacity: dim }}>
         <TwoLines
-          top={<Clamp text={target.url} maxWidth={URL_COLUMN_MAX_WIDTH} />}
+          top={<Clamp text={target.url} />}
           bottom={
             <Box sx={{ color: 'text.secondary' }}>
-              <Clamp text={target.memo} maxWidth={URL_COLUMN_MAX_WIDTH} />
+              <Clamp text={target.memo} />
             </Box>
           }
         />
       </TableCell>
-      <TableCell sx={{ px: DATA_CELL_PX, whiteSpace: 'nowrap', opacity: dim }}>
+      <TableCell role='cell' sx={{ px: DATA_CELL_PX, whiteSpace: 'nowrap', opacity: dim }}>
         <TwoLines
           top={
             <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -170,12 +157,12 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
           }
         />
       </TableCell>
-      <TableCell sx={{ px: DATA_CELL_PX, opacity: dim }}>
-        <TwoLines top={<Clamp text={headerKeys} maxWidth={HEADERS_COLUMN_MAX_WIDTH} />} />
+      <TableCell role='cell' sx={{ px: DATA_CELL_PX, opacity: dim }}>
+        <TwoLines top={<Clamp text={headerKeys} />} />
       </TableCell>
-      {/* 余った幅を受ける空の列（TargetsSettings の見出しと組） */}
-      <TableCell sx={{ p: 0 }} />
-      <TableCell sx={{ px: 0.5, whiteSpace: 'nowrap' }}>
+      {/* 余った幅を受ける空の列（TargetsSettings の TABLE_GRID の 1fr） */}
+      <TableCell role='cell' sx={{ p: 0 }} />
+      <TableCell role='cell' sx={{ px: 0.5, whiteSpace: 'nowrap' }}>
         <Tooltip title='編集'>
           <IconButton aria-label={`接続先 ${index + 1} を編集`} onClick={onEdit}>
             <EditIcon />
