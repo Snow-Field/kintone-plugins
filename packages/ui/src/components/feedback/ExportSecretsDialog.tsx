@@ -8,7 +8,6 @@ import {
   DialogActions,
   Button,
 } from '@mui/material';
-import { darken } from '@mui/material/styles';
 
 type Props = {
   open: boolean;
@@ -43,12 +42,7 @@ export const ExportSecretsDialog: FC<Props> = ({ open, onConfirm, onClose }) => 
           variant='contained'
           color='warning'
           onClick={() => onConfirm(true)}
-          // 白い文字を読みやすくするため、既定の warning.main より濃い色にする
-          sx={(theme) => ({
-            color: 'common.white',
-            bgcolor: 'warning.dark',
-            '&:hover': { bgcolor: darken(theme.palette.warning.dark, 0.15) },
-          })}
+          sx={{ color: 'common.white' }}
         >
           値を含める
         </Button>
