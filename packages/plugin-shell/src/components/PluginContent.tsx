@@ -95,7 +95,15 @@ const PluginContentForm = <T extends FieldValues>({
     <Box
       component='form'
       onSubmit={handleSubmit(onSubmit)}
-      sx={{ minHeight: 'calc(100vh - 200px)', display: 'flex', flexDirection: 'column' }}
+      sx={{
+        minHeight: 'calc(100vh - 200px)',
+        display: 'flex',
+        flexDirection: 'column',
+        // kintone の設定画面の右側は flex の子で、中身の最小幅より縮まない。
+        // 幅の広い中身（表など）で画面ごとはみ出さないよう、中身の幅を外に伝えない。
+        // 幅の広い中身は自分で横にスクロールさせる（させないと、Form の領域ごと横にスクロールする）
+        contain: 'inline-size',
+      }}
     >
       <Header
         tabs={tabs}
