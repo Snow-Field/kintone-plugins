@@ -24,6 +24,8 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  type SxProps,
+  type Theme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { FormSection } from '@kintone-plugin/ui';
@@ -49,16 +51,17 @@ const HEADER_TIPS = [
 ];
 
 /**
- * 表の列の幅。CSS Grid（行は subgrid）で、列のあいだの間隔をセルの余白だけにそろえる
- * - URL / 説明・ヘッダー: minmax(0, max-content)。幅が足りれば中身の幅、足りなければ短い方を先に収め、残りを長い方に回す
- * - 空の列: 1fr。余った幅をここに集め、操作のボタンを右端に寄せる
+ * 表の列の幅。CSS Grid（行は subgrid）で、値の列（URL / 説明・メソッド・ヘッダー）のあいだの間隔をセルの余白だけにそろえる
+ * - URL / 説明・ヘッダー: minmax(auto, max-content)。幅が足りれば中身の幅、足りなければ短い方を先に収め、残りを長い方に回す。
+ *   見出しの幅より狭くはしない（それでも収まらないときは TableContainer で横にスクロールする）
+ * - 操作: 1fr。余った幅をここに集め、ボタンは右端に寄せる
  * - ほかの列: 中身の幅
  * table の表示を grid に変えると表としての役割が伝わらないブラウザがあるため、各要素に role を付ける
  */
 const TABLE_GRID = {
   display: 'grid',
   gridTemplateColumns:
-    'auto auto minmax(0, max-content) max-content minmax(0, max-content) 1fr auto',
+    'auto auto minmax(auto, max-content) max-content minmax(auto, max-content) 1fr',
   '& thead, & tbody, & tr': {
     display: 'grid',
     gridColumn: '1 / -1',
@@ -66,7 +69,7 @@ const TABLE_GRID = {
   },
   // 行の高さいっぱいに伸ばして区切り線をそろえ、中身は縦の中央に置く
   '& th, & td': { display: 'flex', alignItems: 'center' },
-} as const;
+} satisfies SxProps<Theme>;
 
 /** 表の見出し（ⓘ 付き）。px は値の列の見出しで、行のセルと位置をそろえる */
 const HeadCell: FC<{ title?: string; tips?: string[]; px?: number }> = ({ title, tips, px }) => (
@@ -120,7 +123,7 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 狭い画面では文字の列を縮め、それでも収まらないときは表を横にスクロールする
+        // 狭い画面では文字の列を縮め、それでも収まらないときは表を横にスクロールする（TABLE_GRID）
         <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size='small' role='table' sx={TABLE_GRID}>
             <TableHead role='rowgroup'>
@@ -130,8 +133,6 @@ export const TargetsSettings: FC = () => {
                 <HeadCell title='URL / 説明' px={DATA_CELL_PX} />
                 <HeadCell title='メソッド' px={DATA_CELL_PX} />
                 <HeadCell title='ヘッダー' tips={HEADER_TIPS} px={DATA_CELL_PX} />
-                {/* 余った幅を受ける空の列（TABLE_GRID の 1fr） */}
-                <TableCell role='columnheader' sx={{ p: 0 }} />
                 <HeadCell />
               </TableRow>
             </TableHead>

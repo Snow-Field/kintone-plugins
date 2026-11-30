@@ -49,7 +49,7 @@ const Clamp: FC<{ text: string }> = ({ text }) =>
     <Empty />
   );
 
-/** 値の列（URL / 説明・メソッド・ヘッダー）のセルの左右の余白（theme.spacing の単位）。列のあいだの間隔になる */
+/** 値の列（URL / 説明・メソッド・ヘッダー）のセルの左右の余白（theme.spacing の単位）。値の列のあいだの間隔になる */
 export const DATA_CELL_PX = 3;
 
 /**
@@ -160,9 +160,8 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
       <TableCell role='cell' sx={{ px: DATA_CELL_PX, opacity: dim }}>
         <TwoLines top={<Clamp text={headerKeys} />} />
       </TableCell>
-      {/* 余った幅を受ける空の列（TargetsSettings の TABLE_GRID の 1fr） */}
-      <TableCell role='cell' sx={{ p: 0 }} />
-      <TableCell role='cell' sx={{ px: 0.5, whiteSpace: 'nowrap' }}>
+      {/* 余った幅を受ける列（TargetsSettings の TABLE_GRID の 1fr）。ボタンは右端に寄せる */}
+      <TableCell role='cell' sx={{ px: 0.5, justifyContent: 'flex-end' }}>
         <Tooltip title='編集'>
           <IconButton aria-label={`接続先 ${index + 1} を編集`} onClick={onEdit}>
             <EditIcon />
