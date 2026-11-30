@@ -27,16 +27,17 @@ const Empty: FC = () => (
 );
 
 /**
- * 1行で出し、列の幅に収まらない分は省略する（カーソルを乗せると全体を出す）
- * 列の幅は見出しの割合で決まり、値の長さでは変わらない（セルに TEXT_CELL を付ける。割合は TargetsSettings の見出し）
+ * 1行で出し、maxWidth（px）を超える分は省略する（カーソルを乗せると全体を出す）
+ * 列の幅は値の長さに合わせ、余った幅は TargetsSettings の空の列に寄せる。列のあいだの間隔をそろえるため
  */
-const Clamp: FC<{ text: string }> = ({ text }) =>
+const Clamp: FC<{ text: string; maxWidth: number }> = ({ text, maxWidth }) =>
   text ? (
     <Tooltip title={text} placement='top-start'>
       <Box
         component='span'
         sx={{
           display: 'block',
+          maxWidth,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -49,25 +50,19 @@ const Clamp: FC<{ text: string }> = ({ text }) =>
     <Empty />
   );
 
-/** 文字の列のセル。中身の幅で列を広げず、見出しで決めた割合の幅に収める */
-const TEXT_CELL = { maxWidth: 0 } as const;
+/** 文字の列の幅の上限（px）。長い値で表が画面の幅を超えにくくするため */
+const URL_MAX_WIDTH = 480;
+const HEADERS_MAX_WIDTH = 320;
 
 /**
  * セルの中を同じ高さの2段に分ける（1段目: URL・メソッド・ヘッダー、2段目: 説明）
  * 段の高さを決めておき、説明が空の行や Chip のある列でも、どの行・列も高さと位置がそろうようにする
  * 段の高さは Chip（size small）の 24px。文字を大きくして 24px を超えたときは、重ならないよう段の方を伸ばす
- * text は文字の列（TEXT_CELL のセル）で付け、中身をセルの幅まで縮めて省略させる。
- * 付けない列（メソッド）は、中身の幅で列を広げる（付けると Chip が隣の列にはみ出す）
  */
-const TwoLines: FC<{ top: ReactNode; bottom?: ReactNode; text?: boolean }> = ({
-  top,
-  bottom,
-  text = false,
-}) => (
+const TwoLines: FC<{ top: ReactNode; bottom?: ReactNode }> = ({ top, bottom }) => (
   <Box
     sx={{
       display: 'grid',
-      gridTemplateColumns: text ? 'minmax(0, 1fr)' : undefined,
       gridTemplateRows: 'repeat(2, minmax(24px, auto))',
       alignItems: 'center',
     }}
@@ -136,13 +131,12 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
         />
       </TableCell>
       {/* 無効な行は薄く出す（操作のボタンとスイッチは除く） */}
-      <TableCell sx={{ ...TEXT_CELL, opacity: dim }}>
+      <TableCell sx={{ opacity: dim }}>
         <TwoLines
-          text
-          top={<Clamp text={target.url} />}
+          top={<Clamp text={target.url} maxWidth={URL_MAX_WIDTH} />}
           bottom={
             <Box sx={{ color: 'text.secondary' }}>
-              <Clamp text={target.memo} />
+              <Clamp text={target.memo} maxWidth={URL_MAX_WIDTH} />
             </Box>
           }
         />
@@ -160,9 +154,11 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
           }
         />
       </TableCell>
-      <TableCell sx={{ ...TEXT_CELL, opacity: dim }}>
-        <TwoLines text top={<Clamp text={headerKeys} />} />
+      <TableCell sx={{ opacity: dim }}>
+        <TwoLines top={<Clamp text={headerKeys} maxWidth={HEADERS_MAX_WIDTH} />} />
       </TableCell>
+      {/* 余った幅を受ける空の列（TargetsSettings の見出しと組） */}
+      <TableCell sx={{ p: 0 }} />
       <TableCell sx={{ px: 0.5, whiteSpace: 'nowrap' }}>
         <Tooltip title='編集'>
           <IconButton aria-label={`接続先 ${index + 1} を編集`} onClick={onEdit}>

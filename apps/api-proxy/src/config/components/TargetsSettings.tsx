@@ -48,17 +48,9 @@ const HEADER_TIPS = [
   'キーは利用者からも見えます',
 ];
 
-/**
- * 表の見出し（ⓘ 付き）
- * width を省いた列は 1px にして中身の幅まで縮め、割合を指定した文字の列（URL・説明、ヘッダー）が残りの幅を
- * おおよそその比で分ける。文字の列は、TargetRow の TEXT_CELL と組で働く
- */
-const HeadCell: FC<{ title?: string; tips?: string[]; width?: string }> = ({
-  title,
-  tips,
-  width = '1px',
-}) => (
-  <TableCell sx={{ width, fontWeight: 600, whiteSpace: 'nowrap' }}>
+/** 表の見出し（ⓘ 付き）。列の幅は中身に合わせる */
+const HeadCell: FC<{ title?: string; tips?: string[] }> = ({ title, tips }) => (
+  <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
     {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
   </TableCell>
 );
@@ -108,16 +100,18 @@ export const TargetsSettings: FC = () => {
       ))}
 
       {fields.length > 0 && (
-        // 画面が狭いときは文字の列を縮め、それでも収まらないときは表を横にスクロールする
+        // 画面に収まらないときは表を横にスクロールする
         <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size='small'>
             <TableHead>
               <TableRow>
                 <HeadCell />
                 <HeadCell title='有効' />
-                <HeadCell title='URL / 説明' width='65%' />
+                <HeadCell title='URL / 説明' />
                 <HeadCell title='メソッド' />
-                <HeadCell title='ヘッダー' tips={HEADER_TIPS} width='35%' />
+                <HeadCell title='ヘッダー' tips={HEADER_TIPS} />
+                {/* 余った幅をここに集め、ほかの列のあいだの間隔をそろえる（操作のボタンは右端に寄る） */}
+                <TableCell sx={{ width: '100%', p: 0 }} />
                 <HeadCell />
               </TableRow>
             </TableHead>
