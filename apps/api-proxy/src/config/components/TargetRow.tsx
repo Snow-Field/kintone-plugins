@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 import { useSortable } from '@dnd-kit/sortable';
 import { Box, Chip, IconButton, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
@@ -52,6 +52,31 @@ const Clamp: FC<{ text: string }> = ({ text }) =>
 /** 文字の列のセル。中身の幅で列を広げず、見出しで決めた割合の幅に収める */
 const TEXT_CELL = { maxWidth: 0 } as const;
 
+/**
+ * セルの中を同じ高さの2段に分ける（1段目: URL・メソッド・ヘッダー、2段目: 説明）
+ * 段の高さを決めておき、説明が空の行や Chip のある列でも、どの行・列も高さと位置がそろうようにする
+ * 段の高さは Chip（size small）の 24px。文字を大きくして 24px を超えたときは、重ならないよう段の方を伸ばす
+ * text は文字の列（TEXT_CELL のセル）で付け、中身をセルの幅まで縮めて省略させる。
+ * 付けない列（メソッド）は、中身の幅で列を広げる（付けると Chip が隣の列にはみ出す）
+ */
+const TwoLines: FC<{ top: ReactNode; bottom?: ReactNode; text?: boolean }> = ({
+  top,
+  bottom,
+  text = false,
+}) => (
+  <Box
+    sx={{
+      display: 'grid',
+      gridTemplateColumns: text ? 'minmax(0, 1fr)' : undefined,
+      gridTemplateRows: 'repeat(2, minmax(24px, auto))',
+      alignItems: 'center',
+    }}
+  >
+    <div>{top}</div>
+    <div>{bottom}</div>
+  </Box>
+);
+
 /** 接続先1件の一覧の行（読み取り専用。編集はダイアログで行う） */
 export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter, onRemove }) => {
   const { control } = useFormContext<PluginConfig>();
@@ -82,7 +107,7 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
       }}
     >
       <TableCell sx={{ px: 0.5, whiteSpace: 'nowrap', color: 'text.secondary' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Tooltip title='ドラッグして並べ替え'>
             <IconButton
               {...attributes}
@@ -95,6 +120,12 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
             </IconButton>
           </Tooltip>
           {index + 1}
+          {/* 誤りの印は無効な行でも見落とさないよう、薄くしない */}
+          {hasError && (
+            <Tooltip title='「編集」を開くと、誤りの理由が出ます'>
+              <Chip label='要修正' color='error' size='small' variant='outlined' />
+            </Tooltip>
+          )}
         </Box>
       </TableCell>
       <TableCell sx={{ px: 0.5 }}>
@@ -106,38 +137,31 @@ export const TargetRow: FC<Props> = ({ sortableId, index, onEdit, onInsertAfter,
       </TableCell>
       {/* 無効な行は薄く出す（操作のボタンとスイッチは除く） */}
       <TableCell sx={{ ...TEXT_CELL, opacity: dim }}>
-        <Clamp text={target.url} />
+        <TwoLines
+          text
+          top={<Clamp text={target.url} />}
+          bottom={
+            <Box sx={{ color: 'text.secondary' }}>
+              <Clamp text={target.memo} />
+            </Box>
+          }
+        />
       </TableCell>
       <TableCell sx={{ whiteSpace: 'nowrap', opacity: dim }}>
-        <Box sx={{ display: 'flex', gap: 0.5 }}>
-          {target.methods.length === 0 ? (
-            <Empty />
-          ) : (
-            target.methods.map((m) => <Chip key={m} label={m} size='small' />)
-          )}
-        </Box>
+        <TwoLines
+          top={
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              {target.methods.length === 0 ? (
+                <Empty />
+              ) : (
+                target.methods.map((m) => <Chip key={m} label={m} size='small' />)
+              )}
+            </Box>
+          }
+        />
       </TableCell>
       <TableCell sx={{ ...TEXT_CELL, opacity: dim }}>
-        <Clamp text={headerKeys} />
-      </TableCell>
-      <TableCell sx={TEXT_CELL}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {/* 誤りの印は無効な行でも見落とさないよう、薄くしない */}
-          <Box sx={{ minWidth: 0, opacity: dim }}>
-            <Clamp text={target.memo} />
-          </Box>
-          {hasError && (
-            <Tooltip title='「編集」を開くと、誤りの理由が出ます'>
-              <Chip
-                label='要修正'
-                color='error'
-                size='small'
-                variant='outlined'
-                sx={{ flexShrink: 0 }}
-              />
-            </Tooltip>
-          )}
-        </Box>
+        <TwoLines text top={<Clamp text={headerKeys} />} />
       </TableCell>
       <TableCell sx={{ px: 0.5, whiteSpace: 'nowrap' }}>
         <Tooltip title='編集'>

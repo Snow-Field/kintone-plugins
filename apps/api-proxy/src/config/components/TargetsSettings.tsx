@@ -17,7 +17,6 @@ import {
 } from '@dnd-kit/sortable';
 import {
   Alert,
-  Box,
   Button,
   Table,
   TableBody,
@@ -51,20 +50,16 @@ const HEADER_TIPS = [
 
 /**
  * 表の見出し（ⓘ 付き）
- * width を省いた列は 1px にして中身の幅まで縮め、割合を指定した文字の列（URL・ヘッダー・説明）が残りの幅を
+ * width を省いた列は 1px にして中身の幅まで縮め、割合を指定した文字の列（URL・説明、ヘッダー）が残りの幅を
  * おおよそその比で分ける。文字の列は、TargetRow の TEXT_CELL と組で働く
- * minWidth は、列がそれより狭くならないようにする（文字の列のセルは中身の幅を列に伝えないため）
  */
-const HeadCell: FC<{ title?: string; tips?: string[]; width?: string; minWidth?: number }> = ({
+const HeadCell: FC<{ title?: string; tips?: string[]; width?: string }> = ({
   title,
   tips,
   width = '1px',
-  minWidth,
 }) => (
   <TableCell sx={{ width, fontWeight: 600, whiteSpace: 'nowrap' }}>
-    <Box sx={{ minWidth }}>
-      {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
-    </Box>
+    {title && tips ? <TitleWithTip title={title} label={`${title}の説明`} lines={tips} /> : title}
   </TableCell>
 );
 
@@ -120,11 +115,9 @@ export const TargetsSettings: FC = () => {
               <TableRow>
                 <HeadCell />
                 <HeadCell title='有効' />
-                <HeadCell title='URL' width='45%' />
+                <HeadCell title='URL / 説明' width='65%' />
                 <HeadCell title='メソッド' />
-                <HeadCell title='ヘッダー' tips={HEADER_TIPS} width='20%' />
-                {/* 「要修正」の印が、右の操作のボタンに重ならない幅を残す */}
-                <HeadCell title='説明' width='35%' minWidth={120} />
+                <HeadCell title='ヘッダー' tips={HEADER_TIPS} width='35%' />
                 <HeadCell />
               </TableRow>
             </TableHead>
